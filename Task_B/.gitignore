@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+data/
+runs/
+pilot_cpu/adapter/
+B_submission/
+*.zip
