@@ -13,7 +13,7 @@ import os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FILES = ["text2triples/__init__.py", "text2triples/data.py", "text2triples/tokenizer.py",
          "text2triples/model.py", "text2triples/augment.py","text2triples/decoding.py", "text2triples/generate.py",
-         "text2triples/metrics.py", "text2triples/utils.py", "text2triples/train.py",
+         "text2triples/metrics.py", "text2triples/export.py","text2triples/utils.py", "text2triples/train.py",
          "text2triples/predict.py", "text2triples/plot_loss.py", "tests/sanity_check.py",
          "configs/base.json", "configs/prenorm.json"]
 

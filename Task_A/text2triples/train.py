@@ -27,7 +27,7 @@ import torch
 import torch.nn.functional as F
 from torch.utils.data import DataLoader
 
-from .augment import EntityAugmenter, augment_split
+from .augment import EntityAugmenter, augment_split, build_val_aug
 from .data import BucketBatchSampler, TripleDataset, load_examples, make_collate
 from .generate import generate_records
 from .metrics import score, short
@@ -169,9 +169,7 @@ def main(argv=None):
     val_loader = DataLoader(val_ds, batch_size=args.batch_size, shuffle=False, collate_fn=collate)
     val_aug_ds = None
     if args.val_aug:  # fixed validation copy with substituted entities: proxy for unseen test entities
-        augmenter.rng.seed(12345)
-        va = [augmenter(e, 1.0) for e in val_ex]
-        va = [e for e in va if e.id.endswith("#aug")]
+        va = build_val_aug(train_ex, val_ex, args.seed)
         val_aug_ds = TripleDataset(va, tok, args.max_src_len, args.max_tgt_len, args.split_underscore)
         print(f"[data] augmented validation: {len(va)} texts")
     len_stats = {

@@ -78,6 +78,18 @@ class EntityAugmenter:
         return Example(id=ex.id + "#aug", text=text, triples=triples, category=ex.category, split=ex.split)
 
 
+def build_val_aug(train: list[Example], val: list[Example], seed: int = 42) -> list[Example]:
+    """Fixed entity-substituted copy of validation (texts where at least one entity was replaced).
+
+    A proxy for test texts about unseen entities, built from train + validation only.
+    Deterministic: the same call always returns the same texts.
+    """
+    aug = EntityAugmenter(train, seed=seed)
+    aug.rng.seed(12345)
+    out = [aug(e, 1.0) for e in val]
+    return [e for e in out if e.id.endswith("#aug")]
+
+
 def augment_split(examples: list[Example], aug: EntityAugmenter, p_example: float, p_entity: float) -> list[Example]:
     """Returns originals + augmented copies of a random p_example fraction."""
     out = list(examples)

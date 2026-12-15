@@ -4,6 +4,7 @@ Definitions follow the assignment (member C's scorer is the official one; this
 file must give the same numbers on the same inputs):
   * FULL TRIPLE match: subject, predicate and object strings all equal.
   * duplicates inside one prediction are counted once, order is ignored.
+  * a malformed output counts as an empty prediction (strict, the group rule).
   * Micro P/R/F1 over all triples; Macro F1 = mean of per-text F1;
     Exact-set accuracy = predicted set == gold set; parse-error rate.
   * Breakdown by number of gold triples (1, 2, >=3) and by category (domain).
@@ -20,14 +21,19 @@ def _prf(tp, n_pred, n_gold):
     return p, r, f
 
 
-def score(records: list[dict]) -> dict:
-    """records: dicts with keys gold (list of triples), pred (list of triples), parse_ok, category."""
+def score(records: list[dict], strict: bool = True) -> dict:
+    """records: dicts with keys gold (list of triples), pred (list of triples), parse_ok, category.
+
+    strict=True (group rule, same as Task_B/webnlg.py score()): an output that is not
+    well-formed counts as an EMPTY prediction. strict=False keeps the well-formed triples
+    that could still be read from a malformed output (partial credit).
+    """
     tp = n_pred = n_gold = 0
     macro, exact, bad = [], 0, 0
     groups = defaultdict(lambda: [0, 0, 0, 0])  # tp, pred, gold, n_texts
     for r in records:
         g = {tuple(t) for t in r["gold"]}
-        p = {tuple(t) for t in r["pred"]}
+        p = {tuple(t) for t in r["pred"]} if (r.get("parse_ok", True) or not strict) else set()
         t = len(g & p)
         tp += t
         n_pred += len(p)
@@ -44,7 +50,7 @@ def score(records: list[dict]) -> dict:
             acc[3] += 1
     P, R, F = _prf(tp, n_pred, n_gold)
     n = max(len(records), 1)
-    out = {"n_texts": len(records), "micro_p": P, "micro_r": R, "micro_f1": F,
+    out = {"scoring": "strict" if strict else "lenient", "n_texts": len(records), "micro_p": P, "micro_r": R, "micro_f1": F,
            "macro_f1": sum(macro) / n, "exact_set_acc": exact / n, "parse_error_rate": bad / n,
            "n_pred_triples": n_pred, "n_gold_triples": n_gold, "breakdown": {}}
     for key in sorted(groups):
