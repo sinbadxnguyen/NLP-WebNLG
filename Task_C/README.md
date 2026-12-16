@@ -24,13 +24,22 @@ Full checksums are written to `results/test_scores.json` on every run.
 
 ## Run
 
-From this folder (Python 3.9+, no GPU needed, no third-party packages for scoring):
+From this folder (Python 3.10+, no GPU needed, no third-party packages for scoring):
 
 ```bash
 python score_models.py
 ```
 
-Writes `results/test_scores.json` and `results/test_scores.md`. Score other files with `--gold PATH` and `--model NAME=PATH` (repeatable).
+Writes to `results/`:
+
+| File | Content |
+|---|---|
+| `test_scores.json`, `test_scores.md` | overall metrics, input checksums, unseen-domain list |
+| `comparison.md` | A vs B by triple count (1/2/3+), seen vs unseen domain, entity overlap, domain; error-type counts |
+| `breakdown.csv` | every breakdown row (model, grouping, group, n, TP/FP/FN, metrics) |
+| `error_examples.md` | same-ID A / B / gold examples: wrong relation, wrong entity, extra, missing, overlapping relations |
+
+Score other files with `--gold PATH` and `--model NAME=PATH` (repeatable). Seen/unseen domains come from the train domains in `../Task_B/results/stats.json` (`--stats`).
 
 Tests (unit cases plus a check that A and B reproduce their reported scores):
 
@@ -51,6 +60,11 @@ python -m pytest
 | File | Purpose |
 |---|---|
 | `triple_scorer.py` | parse, join by ID, per-text scoring, micro/macro aggregation |
-| `score_models.py` | command line: score A and B, write result tables |
+| `score_models.py` | command line: score A and B, write all result files |
+| `breakdown.py` | triple-count bucket, entity-overlap type, unseen domains, per-group scores |
+| `error_analysis.py` | label wrong triples: wrong relation / wrong entity / extra / missing |
+| `error_examples.py` | pick and render same-ID A / B / gold examples |
+| `report_tables.py` | markdown and CSV tables |
 | `tests/test_triple_scorer.py` | wrong relation, missing, reordered, duplicated, malformed, ID checks |
-| `tests/test_reference_scores.py` | B2 = TP 2737 / FP 3348 / FN 2902 (Kaggle 46.69%); A = 25.14% |
+| `tests/test_breakdown.py`, `tests/test_error_analysis.py`, `tests/test_error_examples.py` | grouping, error labelling, example selection |
+| `tests/test_reference_scores.py` | B2 = TP 2737 / FP 3348 / FN 2902 (Kaggle 46.69%); A = 25.14%; both models' breakdowns match their handovers |

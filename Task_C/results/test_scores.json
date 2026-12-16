@@ -4,6 +4,10 @@
       "path": "Task_C/data/test.jsonl",
       "sha256": "a42d08d17d0e4fd9f106525ab4d04a700eaa0f81c4f601c1504a5e29b74c5a64"
     },
+    "stats": {
+      "path": "Task_B/results/stats.json",
+      "sha256": "c146a4e713139c52dadcd9acf457f3a4a5931abe0db78dce0b0f3769a03206fc"
+    },
     "A": {
       "path": "Task_A/results/A_for_C_test.jsonl",
       "sha256": "b82196d9d6c688a221b194cd3bfca4c644a7efe4d11ae875dc13d79ed3bfbecb"
@@ -13,6 +17,11 @@
       "sha256": "9b17dee4032334d08f1f64342ba81e255e1847b2cef5998066e86711c84b970b"
     }
   },
+  "unseen_domains": [
+    "Film",
+    "MusicalWork",
+    "Scientist"
+  ],
   "scores": {
     "A": {
       "n": 1779,

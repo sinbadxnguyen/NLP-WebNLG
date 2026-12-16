@@ -40,10 +40,10 @@ Gotchas found when reading the files:
 - [x] Sanity check: B2 Micro F1 must reproduce Kaggle **46.69%** (TP 2737 / FP 3348 / FN 2902). A should reproduce **25.14%**. Both reproduced (`tests/test_reference_scores.py`).
 
 ### 3.2 Comparison & error analysis
-- [ ] A vs B table: Micro P, Micro R, Micro F1, per-text Macro F1, exact-set accuracy (whole triple set correct), malformed-output rate.
-- [ ] Breakdown by gold triple count per text: **1, 2, ≥3**.
-- [ ] Breakdown by domain; compare **seen vs unseen** domains.
-- [ ] Pick several same-ID sentences, show A / B / gold side by side. Cover: wrong entity, wrong relation, extra triples, missing triples, overlapping relations.
+- [x] A vs B table: Micro P, Micro R, Micro F1, per-text Macro F1, exact-set accuracy (whole triple set correct), malformed-output rate.
+- [x] Breakdown by gold triple count per text: **1, 2, ≥3**.
+- [x] Breakdown by domain; compare **seen vs unseen** domains.
+- [x] Pick several same-ID sentences, show A / B / gold side by side. Cover: wrong entity, wrong relation, extra triples, missing triples, overlapping relations.
 
 ### 3.3 Knowledge graph
 - [ ] Merge predicted triples across texts. Edge = subject → object, labelled with the relation.
@@ -69,3 +69,13 @@ A extras: seen domains F1 0.437 / unseen 0.006; by triple count 1/2/≥3 (369/34
 - A: `Task_A/figures/architecture.png`, `Task_A/figures/loss_all.png`, `Task_A/report/partA_report.md`, `Task_A/results/A_model_info.md`, results summary/examples. Checkpoint: Kaggle dataset `yonko2503/nlp-text2triples-task-a-checkpoint`.
 - B: `../B_for_C_V5_Full/part_B.md`, `comparison.png`, `B1/loss.png`, `B2/loss.png`, `metrics.csv`, `breakdown.csv`, `selection.json`, `examples.jsonl`.
 - Dataset credit: GEM WebNLG+ 2020 English (huggingface.co/datasets/GEM/web_nlg), CC BY-NC 4.0.
+
+## 6. Findings so far (from `results/comparison.md`)
+
+- B beats A in every group and every domain; the closest gap is Building (A 64.66 vs B 66.83). Overall micro F1: A 25.14, B 46.69.
+- Seen vs unseen domains: A 43.68 / 0.58, B 68.11 / 18.55. A barely transfers to Film, MusicalWork, Scientist; B keeps about a third of its seen-domain score.
+- A scores 0 on two **seen** domains (City, CelestialBody): it invents entity names (e.g. `Coden_Ayampenyet` for `Ciudad_Ayala`). Seen domain does not mean seen entities.
+- Single-triple texts are hardest for A (F1 4.0) but not for B (40.4).
+- Every multi-triple test text shares an entity, so overlap "normal" = single-triple texts. EPO texts (two relations on one entity pair, n=125) are hardest for both: A 6.26, B 18.73.
+- Error types: A's wrong triples are mostly unpaired extra/missing (hallucinated entities; only 20 wrong-relation, 134 wrong-entity). B makes many near-misses: 419 wrong-relation (e.g. `genre` vs `literaryGenre`) and 1,005 wrong-entity (e.g. `Cities` vs `City`).
+
