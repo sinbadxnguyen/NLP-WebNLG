@@ -1,11 +1,12 @@
 """WebNLG+ English, in GEM row order. No dependency on A or C."""
 
-from pathlib import Path
-from collections import Counter
-from itertools import combinations
 import hashlib
 import json
 import urllib.request
+import time
+from collections import Counter
+from itertools import combinations
+from pathlib import Path
 
 DATA = Path("data")
 DIGESTS = {
@@ -81,8 +82,17 @@ def prepare():
         split = "validation" if suffix == "val" else suffix
         path = DATA / "raw" / f"webnlg_en_{suffix}.json"
         if not path.exists():
-            with urllib.request.urlopen(URL + path.name, timeout=180) as response:
-                content = response.read()
+            for attempt in range(3):
+                try:
+                    with urllib.request.urlopen(
+                        URL + path.name, timeout=180
+                    ) as response:
+                        content = response.read()
+                    break
+                except OSError:
+                    if attempt == 2:
+                        raise
+                    time.sleep(2**attempt)
             if hashlib.sha256(content).hexdigest() != expected:
                 raise ValueError("Unexpected download: " + path.name)
             path.write_bytes(content)

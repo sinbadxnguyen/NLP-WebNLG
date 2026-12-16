@@ -1,0 +1,33 @@
+{
+  "version": 5,
+  "epochs": 1,
+  "gen_batch": 24,
+  "data": "c146a4e713139c52dadcd9acf457f3a4a5931abe0db78dce0b0f3769a03206fc",
+  "code": {
+    "webnlg.py": "773a3c2a6a3f5870ff07678b666f7f2de121f224914dad795b1a1f83caa83fe6",
+    "model_b.py": "efdc9a87c1e13db870b4f2fd494b2d7b9c6b4a703174160c4b78bb431bd0bc94",
+    "audit.py": "97ef8f987d8b8b3771d9e49f52e9acf90abbffee4ea4a3ba0473b2bf6de81010",
+    "core.py": "74485b19a3f16af8d312239755bbfb6554dcb948292bd8cf7f59059e1b1d20e9",
+    "train.py": "fb63f1c2e9783e88d97f2fbb167350c8dd590f01481046fa18b5d57b946ebd8c",
+    "evaluate.py": "45a0ee55bbddecd481a4836683c83aff4340150213955785ba14b660ff708330",
+    "requirements.txt": "e0697a52c7ff2fe420794bab07bf1f59f43e92be886760c6c0d77694f1d63861"
+  },
+  "batch": 8,
+  "gc": false,
+  "trials": [
+    {
+      "batch": 8,
+      "gc": false,
+      "sec_step": 7.549305773333344,
+      "peak_gib": 11.87109375,
+      "capacity_gib": 14.56219482421875
+    },
+    {
+      "batch": 4,
+      "gc": false,
+      "sec_step": 9.073450267666695,
+      "peak_gib": 12.052734375,
+      "capacity_gib": 14.56219482421875
+    }
+  ]
+}

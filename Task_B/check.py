@@ -1,6 +1,6 @@
 """Fast regression checks for the data and scoring contract."""
 
-from webnlg import load_split, dump, score, parse
+from webnlg import dump, load_split, parse, score
 
 rows = load_split("validation")
 assert len(rows) == 1667 and len(set(r["id"] for r in rows)) == len(rows)
