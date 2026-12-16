@@ -2,9 +2,10 @@
 
 import argparse
 from pathlib import Path
+
+from model_b import base, predict, tokenizer
 from peft import PeftModel
-from model_b import base, tokenizer, predict
-from webnlg import read, dump
+from webnlg import dump, read
 
 parser = argparse.ArgumentParser()
 parser.add_argument("text")

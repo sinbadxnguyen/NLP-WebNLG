@@ -1,13 +1,14 @@
 import os
 from functools import lru_cache
+
 import torch
+from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
 from transformers import (
-    AutoTokenizer,
     AutoModelForCausalLM,
+    AutoTokenizer,
     BitsAndBytesConfig,
     GenerationConfig,
 )
-from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
 from webnlg import dump, parse
 
 MODEL = "Qwen/Qwen2.5-1.5B-Instruct"
@@ -69,11 +70,18 @@ def base(cpu=False):
     )
 
 
-def trainable(model, pilot=False):
+def trainable(model, pilot=False, checkpoint=False):
     if not pilot:
         model = prepare_model_for_kbit_training(
-            model, gradient_checkpointing_kwargs={"use_reentrant": False}
+            model,
+            use_gradient_checkpointing=checkpoint,
+            gradient_checkpointing_kwargs={"use_reentrant": False},
         )
+        # PEFT upcasts frozen weights. Keep the frozen embedding/head in the GPU compute dtype.
+        if next(model.parameters()).is_cuda:
+            dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+            model.get_input_embeddings().to(dtype=dtype)
+            model.get_output_embeddings().to(dtype=dtype)
     model.config.use_cache = False
     config = LoraConfig(
         task_type="CAUSAL_LM",
@@ -153,7 +161,7 @@ def predict(model, tok, rows, batch, constrained=False, max_new=384):
                 generation_config=cfg,
                 prefix_allowed_tokens_fn=constraint(tok) if constrained else None,
             )
-            for row, seq in zip(group, output[:, width:]):
+            for row, seq in zip(group, output[:, width:].cpu().tolist()):
                 raw = tok.decode(seq, skip_special_tokens=True)
                 parsed = parse(raw)
                 yield dict(
