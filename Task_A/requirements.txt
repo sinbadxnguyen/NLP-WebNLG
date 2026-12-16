@@ -1,5 +1,5 @@
 torch>=2.1
-tokenizers>=0.15
+tokenizers>=0.15,<1.0   # 1.0 changed the Tokenizer API
 datasets>=2.18
 numpy
 matplotlib

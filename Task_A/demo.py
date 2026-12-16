@@ -1,4 +1,4 @@
-"""Load a trained part-A checkpoint and extract triples from your own sentences.
+﻿"""Load a trained part-A checkpoint and extract triples from your own sentences.
 
     python demo.py "The leader of Aarhus is Jacob Bundsgaard."
     python demo.py --run checkpoints/aug_uscore --beam 5 "Text one." "Text two."

@@ -1,4 +1,4 @@
-"""Build a Kaggle notebook that re-decodes finished runs on the entity-substituted validation set.
+﻿"""Build a Kaggle notebook that re-decodes finished runs on the entity-substituted validation set.
 
 The training kernels are attached as inputs (kernel_sources), so their best.pt files are read
 directly from /kaggle/input - nothing is downloaded or uploaded by hand.
@@ -29,7 +29,7 @@ def main():
     cells = [code("import os\nos.makedirs('/kaggle/working/partA', exist_ok=True)\n"
                   "os.chdir('/kaggle/working/partA')\n"
                   "for d in ('text2triples', 'tests', 'configs'):\n    os.makedirs(d, exist_ok=True)\n"
-                  "!pip -q install -U tokenizers datasets\n!nvidia-smi")]
+                  "!pip -q install \"tokenizers>=0.19,<1.0\" \"datasets>=2.19\"\n!nvidia-smi")]
     for f in FILES:
         with open(os.path.join(ROOT, f), encoding="utf-8-sig") as fh:
             cells.append(code(f"%%writefile {f}\n{fh.read()}"))

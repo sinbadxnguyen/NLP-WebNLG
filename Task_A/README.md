@@ -1,4 +1,4 @@
-# Task A — Transformer encoder–decoder from scratch for Text-to-Triples (WebNLG+ 2020)
+﻿# Task A — Transformer encoder–decoder from scratch for Text-to-Triples (WebNLG+ 2020)
 
 Input: an English text. Output: the set of `(subject, predicate, object)` triples it expresses.
 The whole architecture is hand-written in PyTorch following Vaswani et al. (2017):
@@ -8,7 +8,7 @@ The whole architecture is hand-written in PyTorch following Vaswani et al. (2017
 **Quick links:** results → [`results/summary.md`](results/summary.md) ·
 report draft → [`report/partA_report.md`](report/partA_report.md) ·
 block diagram → [`figures/architecture.png`](figures/architecture.png) ·
-checkpoint → see [Checkpoint](#checkpoint)
+checkpoint → see [Checkpoint and demo](#checkpoint-and-demo)
 
 ## Layout
 
@@ -119,7 +119,7 @@ with beam 1/3/5 and plots the loss. A Kaggle account runs at most 2 GPU sessions
 | d_model / heads / d_ff | 512 / 8 / 2048 |
 | dropout, label smoothing | 0.1, 0.1 |
 | embeddings | shared source / target / output (tied), scaled by √d_model |
-| tokenizer | byte-level BPE, 14,781 types (16k requested, min. frequency 2), train split only |
+| tokenizer | byte-level BPE trained on the train split only, 16k requested, min. frequency 2: 14,781 types (base) / 13,120 types (runs with `<U>`) |
 | special ids | PAD 0, BOS 1, EOS 2, UNK 3, `<S>` 4, `<P>` 5, `<O>` 6, `<U>` 7 (runs with `--split_underscore`) |
 | max source / target / generated length | 256 / 256 / 256 tokens (longest train source 85, target 159: no truncation) |
 | optimiser | Adam β=(0.9, 0.98), ε=1e-9, Noam schedule, warm-up 4,000, grad clip 1.0 |
@@ -135,13 +135,15 @@ training time; `epoch_log.csv` / `train_log.csv` hold the loss curves.
 Full tables (validation, entity-substituted validation, test, by #triples and domain):
 [`results/summary.md`](results/summary.md). Strict scoring, test set:
 
-| run | change | test micro-F1 greedy | beam 5 |
-|---|---|---|---|
-| base | Transformer-base | 0.227 | 0.230 |
-| uscore | + `<U>` entity format | 0.234 | 0.247 |
-| copy | + `<U>` + copy head | 0.224 | 0.240 |
-| aug_uscore | + `<U>` + entity augmentation | TBD | TBD |
-| aug_copy | + `<U>` + copy + entity augmentation | TBD | TBD |
+| run | change | best val F1 (beam) | val-aug F1 (b5) | test F1 greedy | test F1 at chosen beam |
+|---|---|---|---|---|---|
+| base | Transformer-base | 0.775 (b3) | 0.034 | 0.227 | 0.228 |
+| uscore | + `<U>` entity format | 0.791 (b3) | 0.037 | 0.234 | 0.247 |
+| copy | + `<U>` + copy head | 0.784 (b5) | 0.038 | 0.224 | 0.240 |
+| **aug_uscore** (final) | + `<U>` + entity augmentation | **0.8465 (b3)** | 0.103 | 0.242 | **0.251** |
+| aug_copy | + `<U>` + copy + entity augmentation | 0.822 (b5) | 0.222 | 0.219 | 0.233 |
+
+Training curves of all runs: [`figures/loss_all.png`](figures/loss_all.png).
 
 Validation and test differ a lot: 99.2% of validation triples occur in the training set, against
 36.6% of test triples, and 46% of test comes from three domains absent from training (Film,
@@ -159,19 +161,44 @@ training entities instead of reading names from the input. See `report/partA_rep
    from the input; checkpoints are selected on validation + entity-substituted validation.
 4. **Beam search vs greedy** (beam 3 / 5) — compared on validation.
 
-`configs/prenorm.json` (Pre-LN, dropout 0.3) is implemented and unit-tested but was **not**
-trained for lack of GPU budget.
+### Not run
+
+- `configs/prenorm.json` (Pre-LN residual blocks, dropout 0.3): implemented and unit-tested, **not
+  trained** (GPU budget: Kaggle allows 2 GPU sessions at a time, one run takes 1.2–3.5 h).
+- Beam 8, other length penalties, a smaller model, several seeds: not tried; every number comes
+  from one run with seed 42.
 
 ## Final model
 
-TBD — chosen on validation (mean of validation and entity-substituted validation micro-F1).
+**`aug_uscore`, beam 3, checkpoint of epoch 34** — chosen by the group rule: best micro-F1 on the
+original validation set over 5 runs × beam {1, 3, 5}. Model card: [`results/A_model_info.md`](results/A_model_info.md).
 
-## Checkpoint
+| | texts | micro P | micro R | micro F1 | macro F1 | exact-set | malformed |
+|---|---|---|---|---|---|---|---|
+| validation | 1,667 | 0.877 | 0.818 | **0.8465** | 0.837 | 0.524 | 0.2% |
+| test | 1,779 | 0.254 | 0.249 | **0.2514** | 0.218 | 0.059 | 0.8% |
+| test, seen domains | 966 | | | 0.437 | | | |
+| test, unseen domains (Film, MusicalWork, Scientist) | 813 | | | 0.006 | | | |
+| test, 1 / 2 / ≥3 gold triples | 369 / 349 / 1,061 | | | 0.040 / 0.213 / 0.278 | | | |
 
-TBD — shared link to the inference-only checkpoint folder (`best.pt` ≈ 200 MB + tokenizer +
-`SHA256SUMS`), made with `tools/export_checkpoint.py`.
+Hand-off files: [`results/A_for_C_test.jsonl`](results/A_for_C_test.jsonl) (1,779 lines, one per
+test ID, no duplicates, malformed outputs kept with `predictions: []`) and
+`results/A_for_C_validation.jsonl`. Correct / wrong examples: [`results/examples.md`](results/examples.md).
+
+## Checkpoint and demo
+
+Download: **https://www.kaggle.com/datasets/yonko2503/nlp-text2triples-task-a-checkpoint**
+(`best.pt` 194 MB with weights + model config + training args, `config.json`, `tokenizer/`,
+`run_info.json`, `SHA256SUMS`; made with `tools/export_checkpoint.py`).
 
 ```powershell
-python demo.py --run checkpoints/<run> "The leader of Aarhus is Jacob Bundsgaard."
-# (Aarhus | leader | Jacob_Bundsgaard)
+pip install kaggle        # Kaggle API token in ~/.kaggle/access_token
+kaggle datasets download yonko2503/nlp-text2triples-task-a-checkpoint -p checkpoints/aug_uscore --unzip
+python demo.py "Alan Shepard was born in New Hampshire and died in California."
+#   (Alan_Shepard | deathPlace | California)
+#   (Alan_Shepard | birthPlace | New_Hampshire)
+python demo.py --beam 1 --json --file my_texts.txt     # one text per line
 ```
+
+`demo.py` uses `checkpoints/aug_uscore` and beam 3 by default (`--run`, `--beam` to change). Tested
+by downloading the dataset into an empty folder: checksums match and the demo prints the triples above.
