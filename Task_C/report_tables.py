@@ -78,7 +78,7 @@ def error_table(gold, samples_by_model, unseen):
 def write_breakdown_csv(path, overall, tables):
     keys = [k for _, k in METRICS]
     with open(path, "w", newline="", encoding="utf-8") as stream:
-        writer = csv.writer(stream)
+        writer = csv.writer(stream, lineterminator="\n")
         writer.writerow(["model", "by", "group", "n", "tp", "fp", "fn"] + keys)
         for name, m in overall.items():
             writer.writerow([name, "all", "all", m["n"], m["tp"], m["fp"], m["fn"]]

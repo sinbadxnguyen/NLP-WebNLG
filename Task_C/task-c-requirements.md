@@ -46,9 +46,9 @@ Gotchas found when reading the files:
 - [x] Pick several same-ID sentences, show A / B / gold side by side. Cover: wrong entity, wrong relation, extra triples, missing triples, overlapping relations.
 
 ### 3.3 Knowledge graph
-- [ ] Merge predicted triples across texts. Edge = subject → object, labelled with the relation.
-- [ ] When merging duplicate edges, keep the **model name(s)** and **all source IDs**.
-- [ ] Export the edge list; pick a small readable subgraph to illustrate in the report.
+- [x] Merge predicted triples across texts. Edge = subject → object, labelled with the relation.
+- [x] When merging duplicate edges, keep the **model name(s)** and **all source IDs**.
+- [x] Export the edge list; pick a small readable subgraph to illustrate in the report.
 
 ### 3.4 Code & report
 - [ ] Push to `Task_C/` on GitHub: scorer, tests, graph code, result tables, run instructions. State the data version (B_for_C **V5**) and the A/B configs scored (A = `aug_uscore` beam 3, epoch 34; B = **B2**).
@@ -78,4 +78,6 @@ A extras: seen domains F1 0.437 / unseen 0.006; by triple count 1/2/≥3 (369/34
 - Single-triple texts are hardest for A (F1 4.0) but not for B (40.4).
 - Every multi-triple test text shares an entity, so overlap "normal" = single-triple texts. EPO texts (two relations on one entity pair, n=125) are hardest for both: A 6.26, B 18.73.
 - Error types: A's wrong triples are mostly unpaired extra/missing (hallucinated entities; only 20 wrong-relation, 134 wrong-entity). B makes many near-misses: 419 wrong-relation (e.g. `genre` vs `literaryGenre`) and 1,005 wrong-entity (e.g. `Cities` vs `City`).
+- Knowledge graph (`results/knowledge_graph/summary.md`): 5,665 distinct predicted edges, 496 correct. Both models agree on 256 edges, 248 of them correct (97%). A-only edges: 10 correct of 3,158; B-only: 238 of 2,251. Agreement between the two models is a strong signal of correctness.
+- Figure `figures/knowledge_graph_Adolfo_Suarez_Madrid_Barajas_Airport.png`: A invents facts (location "Ícolo e Bengo", runway "Am. J. Math."), B makes near-misses (operator "Enaire" vs gold "ENAIRE").
 

@@ -24,7 +24,7 @@ Full checksums are written to `results/test_scores.json` on every run.
 
 ## Run
 
-From this folder (Python 3.10+, no GPU needed, no third-party packages for scoring):
+From this folder (Python 3.10+, no GPU needed; scoring uses only the standard library, the graph figure needs matplotlib):
 
 ```bash
 python score_models.py
@@ -40,6 +40,15 @@ Writes to `results/`:
 | `error_examples.md` | same-ID A / B / gold examples: wrong relation, wrong entity, extra, missing, overlapping relations |
 
 Score other files with `--gold PATH` and `--model NAME=PATH` (repeatable). Seen/unseen domains come from the train domains in `../Task_B/results/stats.json` (`--stats`).
+
+Knowledge graph of all predicted triples (edge = subject -> object, labelled with the relation; merged edges keep every model and source id):
+
+```bash
+python build_knowledge_graph.py                 # figure center picked automatically
+python build_knowledge_graph.py --center Aaron_Turner
+```
+
+Writes `results/knowledge_graph/edges.csv` (all 5,665 edges), `summary.md` (edge counts, suggested centers), `subgraph_<center>.csv` and `figures/knowledge_graph_<center>.png`. The default center is the entity whose 8-16-edge neighbourhood shows the widest mix of edge kinds (both / A only / B only, right / wrong). In the figure, colour = which model predicted the edge, solid = gold triple of a source text, dashed = wrong.
 
 Tests (unit cases plus a check that A and B reproduce their reported scores):
 
@@ -65,6 +74,10 @@ python -m pytest
 | `error_analysis.py` | label wrong triples: wrong relation / wrong entity / extra / missing |
 | `error_examples.py` | pick and render same-ID A / B / gold examples |
 | `report_tables.py` | markdown and CSV tables |
+| `knowledge_graph.py` | merge predicted triples into edges, flatten for CSV, neighbourhoods, center suggestions |
+| `draw_graph.py` | draw one neighbourhood as a PNG |
+| `build_knowledge_graph.py` | command line: build the graph, write edge list, summary and figure |
 | `tests/test_triple_scorer.py` | wrong relation, missing, reordered, duplicated, malformed, ID checks |
 | `tests/test_breakdown.py`, `tests/test_error_analysis.py`, `tests/test_error_examples.py` | grouping, error labelling, example selection |
+| `tests/test_knowledge_graph.py`, `tests/test_draw_graph.py` | edge merging, kept models and ids, center choice, figure smoke tests |
 | `tests/test_reference_scores.py` | B2 = TP 2737 / FP 3348 / FN 2902 (Kaggle 46.69%); A = 25.14%; both models' breakdowns match their handovers |
