@@ -1,0 +1,44 @@
+{
+  "inputs": {
+    "gold": {
+      "path": "Task_C/data/test.jsonl",
+      "sha256": "a42d08d17d0e4fd9f106525ab4d04a700eaa0f81c4f601c1504a5e29b74c5a64"
+    },
+    "A": {
+      "path": "Task_A/results/A_for_C_test.jsonl",
+      "sha256": "b82196d9d6c688a221b194cd3bfca4c644a7efe4d11ae875dc13d79ed3bfbecb"
+    },
+    "B": {
+      "path": "Task_B/results/B_for_C.jsonl",
+      "sha256": "9b17dee4032334d08f1f64342ba81e255e1847b2cef5998066e86711c84b970b"
+    }
+  },
+  "scores": {
+    "A": {
+      "n": 1779,
+      "tp": 1402,
+      "fp": 4113,
+      "fn": 4237,
+      "precision": 0.25421577515865823,
+      "recall": 0.24862564284447597,
+      "micro_f1": 0.2513896360050206,
+      "macro_f1": 0.21762404106417596,
+      "exact_set": 0.05845980888139404,
+      "malformed": 15,
+      "malformed_rate": 0.008431703204047217
+    },
+    "B": {
+      "n": 1779,
+      "tp": 2737,
+      "fp": 3348,
+      "fn": 2902,
+      "precision": 0.44979457682826623,
+      "recall": 0.48536974640893776,
+      "micro_f1": 0.4669054930058001,
+      "macro_f1": 0.47492424663588234,
+      "exact_set": 0.2906127037661608,
+      "malformed": 30,
+      "malformed_rate": 0.016863406408094434
+    }
+  }
+}
