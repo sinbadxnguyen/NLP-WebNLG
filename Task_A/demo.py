@@ -1,8 +1,8 @@
 ﻿"""Load a trained part-A checkpoint and extract triples from your own sentences.
 
     python demo.py "The leader of Aarhus is Jacob Bundsgaard."
-    python demo.py --run checkpoints/aug_copy --beam 5 "Text one." "Text two."
-    python demo.py --run checkpoints/aug_copy --file texts.txt      # one text per line
+    python demo.py --run checkpoints/aug_uscore --beam 5 "Text one." "Text two."
+    python demo.py --run checkpoints/aug_uscore --file texts.txt      # one text per line
 
 --run is a folder holding best.pt and tokenizer/tokenizer.json (what train.py writes, or
 the folder downloaded from the shared checkpoint link in README.md).
@@ -28,7 +28,7 @@ from text2triples.tokenizer import Text2TripleTokenizer  # noqa: E402
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("texts", nargs="*", help="English sentences / paragraphs")
-    ap.add_argument("--run", default="checkpoints/aug_copy")
+    ap.add_argument("--run", default="checkpoints/aug_uscore")
     ap.add_argument("--ckpt", default="best.pt")
     ap.add_argument("--file", default=None, help="text file, one input per line")
     ap.add_argument("--beam", type=int, default=None, help="beam size (default: the one chosen on validation)")
