@@ -1,4 +1,4 @@
-"""Build a self-contained Kaggle notebook: every source file is written with %%writefile,
+﻿"""Build a self-contained Kaggle notebook: every source file is written with %%writefile,
 so the kernel needs no GitHub repo or uploaded dataset.
 
     python tools/make_kaggle_notebook.py --run base --config configs/base.json --out kaggle/base
@@ -39,7 +39,7 @@ def main():
     cells = [code("import os\nos.makedirs('/kaggle/working/partA', exist_ok=True)\n"
                   "os.chdir('/kaggle/working/partA')\n"
                   "for d in ('text2triples', 'tests', 'configs'):\n    os.makedirs(d, exist_ok=True)\n"
-                  "!pip -q install -U tokenizers datasets\n!nvidia-smi")]
+                  "!pip -q install \"tokenizers>=0.19,<1.0\" \"datasets>=2.19\"\n!nvidia-smi")]
     for f in FILES:
         with open(os.path.join(ROOT, f), encoding="utf-8-sig") as fh:
             body = fh.read()

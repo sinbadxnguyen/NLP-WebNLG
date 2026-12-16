@@ -1,4 +1,4 @@
-# Task A — Transformer encoder–decoder from scratch for Text-to-Triples (WebNLG+ 2020)
+﻿# Task A — Transformer encoder–decoder from scratch for Text-to-Triples (WebNLG+ 2020)
 
 Input: an English text. Output: the set of `(subject, predicate, object)` triples it expresses.
 The whole architecture is hand-written in PyTorch following Vaswani et al. (2017):
@@ -135,13 +135,15 @@ training time; `epoch_log.csv` / `train_log.csv` hold the loss curves.
 Full tables (validation, entity-substituted validation, test, by #triples and domain):
 [`results/summary.md`](results/summary.md). Strict scoring, test set:
 
-| run | change | test micro-F1 greedy | beam 5 |
-|---|---|---|---|
-| base | Transformer-base | 0.227 | 0.230 |
-| uscore | + `<U>` entity format | 0.234 | 0.247 |
-| copy | + `<U>` + copy head | 0.224 | 0.240 |
-| aug_uscore | + `<U>` + entity augmentation | TBD | TBD |
-| aug_copy | + `<U>` + copy + entity augmentation | TBD | TBD |
+| run | change | val F1 (b5) | val-aug F1 (b5) | test F1 greedy | test F1 beam 5 |
+|---|---|---|---|---|---|
+| base | Transformer-base | 0.775 | 0.034 | 0.227 | 0.230 |
+| uscore | + `<U>` entity format | 0.791 | 0.037 | 0.234 | 0.247 |
+| copy | + `<U>` + copy head | 0.784 | 0.038 | 0.224 | 0.240 |
+| aug_uscore | + `<U>` + entity augmentation | 0.846 | 0.103 | 0.242 | 0.252 |
+| **aug_copy** (final) | + `<U>` + copy + entity augmentation | 0.822 | 0.222 | 0.219 | 0.233 |
+
+Training curves of all runs: [`figures/loss_all.png`](figures/loss_all.png).
 
 Validation and test differ a lot: 99.2% of validation triples occur in the training set, against
 36.6% of test triples, and 46% of test comes from three domains absent from training (Film,
@@ -164,11 +166,23 @@ trained for lack of GPU budget.
 
 ## Final model
 
-TBD — chosen on validation (mean of validation and entity-substituted validation micro-F1).
+**`aug_copy`, beam 5** — chosen on validation only, by the mean of validation and
+entity-substituted validation micro-F1 (0.522; next best aug_uscore 0.475).
+
+| test (1,779 texts) | micro P | micro R | micro F1 | macro F1 | exact-set | malformed |
+|---|---|---|---|---|---|---|
+| all | 0.230 | 0.236 | **0.233** | 0.201 | 0.057 | 0.2% |
+| seen domains (966) | | | 0.403 | | | |
+| unseen domains: Film, MusicalWork, Scientist (813) | | | 0.006 | | | |
+| 1 / 2 / ≥3 gold triples (369 / 349 / 1,061) | | | 0.032 / 0.206 / 0.257 | | | |
+
+Hand-off files: `results/A_for_C_test.jsonl` (1,779 lines, used for the group comparison) and
+`results/A_for_C_validation.jsonl`. aug_uscore is better on test (0.252) but was not chosen, since
+test may not be used for selection; see `report/partA_report.md`, Sec. VI.
 
 ## Checkpoint
 
-TBD — shared link to the inference-only checkpoint folder (`best.pt` ≈ 200 MB + tokenizer +
+Link added after upload — inference-only checkpoint folder of the final run (`best.pt` ≈ 200 MB + tokenizer +
 `SHA256SUMS`), made with `tools/export_checkpoint.py`.
 
 ```powershell

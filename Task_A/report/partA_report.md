@@ -2,7 +2,7 @@
 
 *Draft for the group IEEE report (sections IV-A, IV-C, V and VI, Transformer parts). Numbers come
 from `Task_A/results/` and are reproducible with the commands in `Task_A/README.md`.
-Items marked **[TBD]** are filled in once the last runs finish.*
+Figures: Fig. 1 `figures/architecture.png`, Fig. 2 `figures/loss_all.png`.*
 
 ---
 
@@ -117,23 +117,35 @@ group scorer on every prediction file.
 
 | Run | Change | Params | Best epoch | Train time | Val F1 | Val-aug F1 | Test F1 | Test F1 (beam) |
 |---|---|---|---|---|---|---|---|---|
-| base | Transformer-base | 51.7 M | 39 | 4 h 59 m* | 0.773 | [TBD] | 0.227 | 0.230 (b5) |
-| uscore | + `<U>` format | 50.9 M | 38 | 1 h 14 m | 0.787 | [TBD] | 0.234 | 0.247 (b5) |
-| copy | + `<U>` + copy head | 51.4 M | 30 | 2 h 14 m | 0.759 | [TBD] | 0.224 | 0.240 (b5) |
-| aug_uscore | + `<U>` + augmentation | [TBD] | [TBD] | [TBD] | [TBD] | [TBD] | [TBD] | [TBD] |
-| aug_copy | + `<U>` + copy + augmentation | [TBD] | [TBD] | [TBD] | [TBD] | [TBD] | [TBD] | [TBD] |
+| base | Transformer-base | 51.7 M | 39 | 4 h 59 m* | 0.773 | 0.033 | 0.227 | 0.230 (b5) |
+| uscore | + `<U>` format | 50.9 M | 38 | 1 h 14 m | 0.787 | 0.034 | 0.234 | 0.247 (b5) |
+| copy | + `<U>` + copy head | 51.4 M | 30 | 2 h 14 m | 0.759 | 0.030 | 0.224 | 0.240 (b5) |
+| aug_uscore | + `<U>` + augmentation | 50.9 M | 34 | 1 h 59 m | 0.833 | 0.089 | 0.242 | 0.252 (b5) |
+| **aug_copy** | + `<U>` + copy + augmentation | 51.4 M | 40 | 3 h 30 m | 0.802 | **0.202** | 0.219 | 0.233 (b5) |
 
 \* The baseline ran with bf16 autocast, which the T4 only emulates; the other runs use fp16
-(about 3× faster per epoch: 82–99 s instead of 260–500 s).
+(about 3× faster per epoch: 82–99 s instead of 260–500 s). Augmented runs see ~50.6k training
+examples per epoch instead of 35.4k. Val-aug = the entity-substituted validation set (Sec. IV-C).
+Full precision/recall/macro-F1/exact-set tables for beams 1/3/5: `results/summary.md`.
 
 **Decoding.** Beam search gives small but consistent gains over greedy (e.g. uscore test F1
 0.234 → 0.247 with beam 5) at 5–8× the decoding time; beam 3 and 5 are within 0.001 of each other.
 
-**Loss curves.** Fig. 2 (`results/<run>/loss.png`, `text2triples/plot_loss.py`) shows the
-label-smoothed training loss per update, train/validation token NLL per epoch and validation F1.
+**Loss curves.** Fig. 2 (`figures/loss_all.png`, `text2triples/plot_loss.py`) shows the
+label-smoothed training loss per update, train/validation token NLL per epoch and validation F1 for
+all five runs. The augmented runs have a higher training loss (their extra examples contain names
+that cannot be predicted from memory) but reach the highest validation F1; no run diverges or
+over-fits within 40 epochs.
 
-**Final configuration.** [TBD — chosen on validation: run, beam size, and its test scores by
-number of triples and domain from `results/summary.md`.]
+**Final configuration.** The selection rule, fixed before any test score of the augmented runs was
+read, is the mean of validation and entity-substituted validation micro-F1. It picks **aug_copy with
+beam 5**: (0.822 + 0.222)/2 = 0.522, against 0.475 for aug_uscore (beam 5) and ≤ 0.41 for the runs
+without augmentation. Its test scores are micro P/R/F1 = 0.230 / 0.236 / **0.233**, macro-F1 0.201,
+exact-set accuracy 0.057 and 0.2% malformed outputs; by number of gold triples F1 is 0.032 (1 triple,
+369 texts), 0.206 (2, 349) and 0.257 (≥3, 1,061); by domain 0.403 on the 966 seen-domain texts and
+0.006 on the 813 unseen-domain texts. These predictions are the ones handed to the evaluation
+(`results/A_for_C_test.jsonl`). On test, aug_uscore is higher (0.252); we keep the validation choice
+and discuss the discrepancy in Sec. VI.
 
 ## VI. Discussion & Error Analysis (Transformer part)
 
@@ -153,7 +165,21 @@ not reveal this because 99% of its triples are already in the training set.
 (5% → 18% on unseen domains) but the copied spans are scrambled (e.g. `area_Petersburg`,
 `Saint-09-03`) and malformed outputs rise from 0.3% to 10.6%: with every training entity in the
 vocabulary, nothing forces $p_{gen}$ and the copy attention to align precisely.
-[TBD: effect of augmentation on these numbers.]
+
+**Entity augmentation.** Augmentation helps on every measure where entities change but the domain
+does not. Entity-substituted validation F1 rises from 0.03 to 0.09 (aug_uscore) and to 0.20 with the
+copy head (aug_copy): the two are complementary, since augmentation removes the reward for recalling
+names and the copy head gives a way to write names never seen. It also lowers malformed outputs of
+the copy model from 10.6% to 0.7% (greedy test), raises seen-domain test F1 for `<U>` from 0.403 to
+0.424, and raises relation recall on unseen domains from 0.14 to 0.28 (aug_copy). Yet F1 on the
+three unseen test domains stays at 0.006 for every run. Substituted names inside *known* relation
+patterns (val-aug) are not the same problem as unseen domains: 37% of their 2,312 gold triples use a
+relation that never occurs in training (e.g. `runtime`, `producer`, `writer`, `musicComposer`), and
+the rest combine new entities with new sentence patterns, so whole triples are rarely right even when
+one entity is copied correctly.
+This is also why the validation choice (aug_copy) is not the best run on test: val-aug rewards
+copying, while test is dominated by seen-domain texts, where recalling memorised entities still
+works and aug_uscore is stronger (0.424 vs 0.379 seen-domain F1, greedy).
 
 **Number of triples.** Test F1 grows with the number of gold triples (1: 0.02, 2: 0.19, ≥3:
 0.26 for the baseline with beam 5), largely because 65% of the single-triple test texts come from

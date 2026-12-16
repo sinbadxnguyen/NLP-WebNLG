@@ -15,11 +15,32 @@ Scoring: full-triple match, duplicates counted once, order ignored; **strict** r
 | copy | + <U> + copy head | 1 | 0.784 | 0.736 | **0.759** | 0.742 | 0.437 | 1.3% |
 | copy | + <U> + copy head | 3 | 0.811 | 0.756 | **0.782** | 0.765 | 0.444 | 0.3% |
 | copy | + <U> + copy head | 5 | 0.814 | 0.756 | **0.784** | 0.767 | 0.444 | 0.2% |
+| aug_uscore | + <U> + entity augmentation | 1 | 0.853 | 0.813 | **0.833** | 0.823 | 0.506 | 0.1% |
+| aug_uscore | + <U> + entity augmentation | 3 | 0.877 | 0.818 | **0.846** | 0.837 | 0.524 | 0.2% |
+| aug_uscore | + <U> + entity augmentation | 5 | 0.877 | 0.817 | **0.846** | 0.836 | 0.523 | 0.2% |
+| aug_copy | + <U> + copy head + entity augmentation | 1 | 0.806 | 0.798 | **0.802** | 0.787 | 0.509 | 0.2% |
+| aug_copy | + <U> + copy head + entity augmentation | 3 | 0.830 | 0.810 | **0.820** | 0.802 | 0.533 | 0.1% |
+| aug_copy | + <U> + copy head + entity augmentation | 5 | 0.833 | 0.812 | **0.822** | 0.805 | 0.535 | 0.0% |
 
 ## Entity-substituted validation (proxy for unseen entities)
 
 | run | setup | beam | micro P | micro R | micro F1 | macro F1 | exact-set | parse err. |
 |---|---|---|---|---|---|---|---|---|
+| base | Transformer-base baseline | 1 | 0.035 | 0.032 | **0.033** | 0.029 | 0.001 | 0.3% |
+| base | Transformer-base baseline | 3 | 0.038 | 0.031 | **0.034** | 0.029 | 0.001 | 0.1% |
+| base | Transformer-base baseline | 5 | 0.038 | 0.031 | **0.034** | 0.029 | 0.001 | 0.1% |
+| uscore | + <U> entity format | 1 | 0.035 | 0.033 | **0.034** | 0.029 | 0.001 | 1.6% |
+| uscore | + <U> entity format | 3 | 0.039 | 0.034 | **0.037** | 0.030 | 0.000 | 1.7% |
+| uscore | + <U> entity format | 5 | 0.040 | 0.034 | **0.037** | 0.030 | 0.000 | 0.9% |
+| copy | + <U> + copy head | 1 | 0.032 | 0.028 | **0.030** | 0.030 | 0.006 | 7.7% |
+| copy | + <U> + copy head | 3 | 0.041 | 0.034 | **0.037** | 0.036 | 0.008 | 4.0% |
+| copy | + <U> + copy head | 5 | 0.042 | 0.035 | **0.038** | 0.037 | 0.008 | 4.0% |
+| aug_uscore | + <U> + entity augmentation | 1 | 0.090 | 0.087 | **0.089** | 0.097 | 0.041 | 0.2% |
+| aug_uscore | + <U> + entity augmentation | 3 | 0.107 | 0.096 | **0.101** | 0.107 | 0.042 | 0.5% |
+| aug_uscore | + <U> + entity augmentation | 5 | 0.109 | 0.097 | **0.103** | 0.108 | 0.042 | 0.3% |
+| aug_copy | + <U> + copy head + entity augmentation | 1 | 0.206 | 0.199 | **0.202** | 0.228 | 0.106 | 0.3% |
+| aug_copy | + <U> + copy head + entity augmentation | 3 | 0.231 | 0.214 | **0.222** | 0.248 | 0.113 | 0.0% |
+| aug_copy | + <U> + copy head + entity augmentation | 5 | 0.233 | 0.213 | **0.222** | 0.248 | 0.112 | 0.0% |
 
 ## Test (1,779 texts; 36.6% of its triples occur in train; 3 unseen domains)
 
@@ -34,30 +55,36 @@ Scoring: full-triple match, duplicates counted once, order ignored; **strict** r
 | copy | + <U> + copy head | 1 | 0.238 | 0.211 | **0.224** | 0.183 | 0.049 | 10.6% |
 | copy | + <U> + copy head | 3 | 0.259 | 0.219 | **0.237** | 0.193 | 0.058 | 7.9% |
 | copy | + <U> + copy head | 5 | 0.265 | 0.220 | **0.240** | 0.195 | 0.060 | 7.4% |
+| aug_uscore | + <U> + entity augmentation | 1 | 0.238 | 0.247 | **0.242** | 0.211 | 0.053 | 0.4% |
+| aug_uscore | + <U> + entity augmentation | 3 | 0.254 | 0.249 | **0.251** | 0.218 | 0.058 | 0.8% |
+| aug_uscore | + <U> + entity augmentation | 5 | 0.256 | 0.248 | **0.252** | 0.217 | 0.059 | 0.6% |
+| aug_copy | + <U> + copy head + entity augmentation | 1 | 0.211 | 0.227 | **0.219** | 0.192 | 0.048 | 0.7% |
+| aug_copy | + <U> + copy head + entity augmentation | 3 | 0.226 | 0.233 | **0.229** | 0.199 | 0.056 | 0.4% |
+| aug_copy | + <U> + copy head + entity augmentation | 5 | 0.230 | 0.236 | **0.233** | 0.201 | 0.057 | 0.2% |
 
 ## Test micro-F1 by number of gold triples and by domain (greedy)
 
-| group | n | base | uscore | copy |
-|---|---|---|---|---|
-| 1 | 369 | 0.018 | 0.019 | 0.027 |
-| 2 | 349 | 0.176 | 0.191 | 0.216 |
-| >=3 | 1061 | 0.257 | 0.262 | 0.244 |
-| Airport | 95 | 0.263 | 0.243 | 0.279 |
-| Artist | 109 | 0.155 | 0.157 | 0.179 |
-| Astronaut | 82 | 0.478 | 0.501 | 0.508 |
-| Athlete | 50 | 0.329 | 0.355 | 0.299 |
-| Building | 46 | 0.628 | 0.590 | 0.328 |
-| CelestialBody | 49 | 0.000 | 0.000 | 0.000 |
-| City | 83 | 0.000 | 0.000 | 0.000 |
-| ComicsCharacter | 30 | 0.667 | 0.746 | 0.642 |
-| Company | 66 | 0.720 | 0.698 | 0.697 |
-| Film | 264 | 0.000 | 0.001 | 0.000 |
-| Food | 46 | 0.588 | 0.674 | 0.594 |
-| MeanOfTransportation | 58 | 0.371 | 0.378 | 0.336 |
-| Monument | 46 | 0.823 | 0.837 | 0.795 |
-| MusicalWork | 290 | 0.004 | 0.002 | 0.003 |
-| Politician | 29 | 0.653 | 0.579 | 0.542 |
-| Scientist | 259 | 0.011 | 0.015 | 0.015 |
-| SportsTeam | 44 | 0.619 | 0.601 | 0.554 |
-| University | 90 | 0.371 | 0.394 | 0.288 |
-| WrittenWork | 43 | 0.072 | 0.078 | 0.099 |
+| group | n | base | uscore | copy | aug_uscore | aug_copy |
+|---|---|---|---|---|---|---|
+| 1 | 369 | 0.018 | 0.019 | 0.027 | 0.037 | 0.031 |
+| 2 | 349 | 0.176 | 0.191 | 0.216 | 0.197 | 0.196 |
+| >=3 | 1061 | 0.257 | 0.262 | 0.244 | 0.270 | 0.241 |
+| Airport | 95 | 0.263 | 0.243 | 0.279 | 0.288 | 0.300 |
+| Artist | 109 | 0.155 | 0.157 | 0.179 | 0.201 | 0.173 |
+| Astronaut | 82 | 0.478 | 0.501 | 0.508 | 0.572 | 0.522 |
+| Athlete | 50 | 0.329 | 0.355 | 0.299 | 0.346 | 0.310 |
+| Building | 46 | 0.628 | 0.590 | 0.328 | 0.643 | 0.530 |
+| CelestialBody | 49 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
+| City | 83 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
+| ComicsCharacter | 30 | 0.667 | 0.746 | 0.642 | 0.716 | 0.619 |
+| Company | 66 | 0.720 | 0.698 | 0.697 | 0.755 | 0.683 |
+| Film | 264 | 0.000 | 0.001 | 0.000 | 0.001 | 0.001 |
+| Food | 46 | 0.588 | 0.674 | 0.594 | 0.590 | 0.571 |
+| MeanOfTransportation | 58 | 0.371 | 0.378 | 0.336 | 0.368 | 0.423 |
+| Monument | 46 | 0.823 | 0.837 | 0.795 | 0.832 | 0.787 |
+| MusicalWork | 290 | 0.004 | 0.002 | 0.003 | 0.003 | 0.004 |
+| Politician | 29 | 0.653 | 0.579 | 0.542 | 0.627 | 0.498 |
+| Scientist | 259 | 0.011 | 0.015 | 0.015 | 0.014 | 0.014 |
+| SportsTeam | 44 | 0.619 | 0.601 | 0.554 | 0.650 | 0.594 |
+| University | 90 | 0.371 | 0.394 | 0.288 | 0.399 | 0.243 |
+| WrittenWork | 43 | 0.072 | 0.078 | 0.099 | 0.089 | 0.062 |
