@@ -1,7 +1,7 @@
 ﻿"""Load a trained part-A checkpoint and extract triples from your own sentences.
 
     python demo.py "The leader of Aarhus is Jacob Bundsgaard."
-    python demo.py --run checkpoints/aug_uscore --beam 5 "Text one." "Text two."
+    python demo.py --run checkpoints/aug_uscore --beam 3 "Text one." "Text two."
     python demo.py --run checkpoints/aug_uscore --file texts.txt      # one text per line
 
 --run is a folder holding best.pt and tokenizer/tokenizer.json (what train.py writes, or
