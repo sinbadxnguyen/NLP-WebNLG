@@ -1,6 +1,6 @@
-"""Make a shareable, inference-only copy of a training run.
+﻿"""Make a shareable, inference-only copy of a training run.
 
-    python tools/export_checkpoint.py kaggle_results/aug_uscore/partA/runs/aug_uscore checkpoints/aug_uscore --beam 5
+    python tools/export_checkpoint.py kaggle_results/aug_uscore/partA/runs/aug_uscore checkpoints/aug_uscore --beam 3
 
 Keeps the model weights (fp32, bit-identical predictions), model config, training args,
 epoch and the tokenizer; drops the optimizer / scheduler state (2/3 of best.pt).

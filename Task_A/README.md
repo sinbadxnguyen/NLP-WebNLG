@@ -88,7 +88,7 @@ python -m text2triples.train --config configs/base.json --out runs/aug_uscore `
        --split_underscore --augment 0.5 --val_aug --eval_gen_start 6 --eval_gen_every 2        # improvement
 python -m text2triples.predict --run runs/aug_uscore --split validation --beam_sizes 1,3,5
 python -m text2triples.predict --run runs/aug_uscore --split validation_aug --beam_sizes 1,3,5
-python -m text2triples.predict --run runs/aug_uscore --split test --beam_sizes 5
+python -m text2triples.predict --run runs/aug_uscore --split test --beam_sizes 3
 python -m text2triples.plot_loss runs/base runs/aug_uscore --out figures/loss.png
 ```
 
