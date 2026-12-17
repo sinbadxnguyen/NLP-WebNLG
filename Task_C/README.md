@@ -68,6 +68,7 @@ python -m pytest
 
 | File | Purpose |
 |---|---|
+| `report/partC_report.md` | report draft: Section III (data, task) and Part C of Sections V and VI (protocol, comparison, error analysis, knowledge graph) |
 | `triple_scorer.py` | parse, join by ID, per-text scoring, micro/macro aggregation |
 | `score_models.py` | command line: score A and B, write all result files |
 | `breakdown.py` | triple-count bucket, entity-overlap type, unseen domains, per-group scores |

@@ -52,7 +52,7 @@ Gotchas found when reading the files:
 
 ### 3.4 Code & report
 - [ ] Push to `Task_C/` on GitHub: scorer, tests, graph code, result tables, run instructions. State the data version (B_for_C **V5**) and the A/B configs scored (A = `aug_uscore` beam 3, epoch 34; B = **B2**).
-- [ ] Write report sections: data, scoring criteria, comparison, error analysis. Merge with A/B drafts, loss plots, improvement tables, KG figure.
+- [ ] Write report sections: data, scoring criteria, comparison, error analysis. *Draft done: `report/partC_report.md` (Section III, Part C of V and VI).* Merge with A/B drafts, loss plots, improvement tables, KG figure.
 - [ ] Team review of the **English PDF, IEEE template, all 7 sections, ≥ 6 pages**. GitHub link at the end; check repo access before submitting.
 
 ## 4. Known numbers to reproduce / cite
@@ -73,7 +73,7 @@ A extras: seen domains F1 0.437 / unseen 0.006; by triple count 1/2/≥3 (369/34
 ## 6. Findings so far (from `results/comparison.md`)
 
 - B beats A in every group and every domain; the closest gap is Building (A 64.66 vs B 66.83). Overall micro F1: A 25.14, B 46.69.
-- Seen vs unseen domains: A 43.68 / 0.58, B 68.11 / 18.55. A barely transfers to Film, MusicalWork, Scientist; B keeps about a third of its seen-domain score.
+- Seen vs unseen domains: A 43.68 / 0.58, B 68.11 / 18.55. A barely transfers to Film, MusicalWork, Scientist; B keeps about a quarter (27%) of its seen-domain score.
 - A scores 0 on two **seen** domains (City, CelestialBody): it invents entity names (e.g. `Coden_Ayampenyet` for `Ciudad_Ayala`). Seen domain does not mean seen entities.
 - Single-triple texts are hardest for A (F1 4.0) but not for B (40.4).
 - Every multi-triple test text shares an entity, so overlap "normal" = single-triple texts. EPO texts (two relations on one entity pair, n=125) are hardest for both: A 6.26, B 18.73.
